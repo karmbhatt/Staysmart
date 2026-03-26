@@ -1,0 +1,21 @@
+version: "3.8"
+
+services:
+  app:
+    build: .
+    container_name: fastapi-app
+    ports:
+      - "8001:8000"
+    depends_on:
+      - db
+    command: >
+      sh -c "while ! nc -z db 5432; do sleep 1; done; alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  db:
+    image: postgres:15-alpine
+    container_name: postgres-db
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: hotelmanagement
